@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00B368,50:00FF88,100:00E676&height=220&section=header&text=Hasnat%20Hassan&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Frontend%20Developer%20%7C%20React.js%20%E2%80%A2%20Next.js%20%E2%80%A2%20TypeScript&descAlignY=58&descSize=18" width="100%"/>
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00B368,50:00FF88,100:00E676&height=220&section=header&text=Hasnat%20Hassan&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Associate%20Web%20Developer%20%7C%20TypeScript%20%E2%80%A2%20Python%20%E2%80%A2%20CMS%20Platforms&descAlignY=58&descSize=18" width="100%"/>
 
 <a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=3000&pause=1000&color=5CFFB8&center=true&vCenter=true&width=650&lines=Frontend+Developer+%40+Revnix;React.js+%7C+Next.js+%7C+TypeScript+Engineer;Building+Scalable%2C+Production-Ready+Web+Apps;9%2B+Products+Shipped+to+Production" alt="Typing SVG" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=24&duration=3000&pause=1000&color=5CFFB8&center=true&vCenter=true&width=650&lines=Associate+Web+Developer+%40+Revnix;TypeScript+Front+End+%7C+Python+APIs;CMS+Platforms+%26+Product+Dashboards;Shipping+to+Production+Since+2024" alt="Typing SVG" />
 </a>
 
 <br/>
 
 ![Diploma](https://img.shields.io/badge/DAE-Info%20%26%20Comm.%20Technology-00B368?style=flat-square&labelColor=1a1a2e)
-![BS Software Engineering](https://img.shields.io/badge/BS-Software%20Engineering%20(In%20Progress)-00FF88?style=flat-square&labelColor=1a1a2e)
+![BSc Software Engineering](https://img.shields.io/badge/BSc-Software%20Engineering%20(In%20Progress)-00FF88?style=flat-square&labelColor=1a1a2e)
 ![Location](https://img.shields.io/badge/📍-Haripur,%20Khyber%20Pakhtunkhwa,%20Pakistan-00E676?style=flat-square&labelColor=1a1a2e)
 
 <br/>
@@ -22,8 +22,6 @@
 <br/>
 
 ![Profile Views](https://komarev.com/ghpvc/?username=hasnat-hassan&color=00FF88&style=flat-square&label=Profile+Views)
-![Followers](https://img.shields.io/github/followers/hasnat-hassan?color=00B368&style=flat-square&label=Followers&labelColor=1a1a2e)
-![Stars](https://img.shields.io/github/stars/hasnat-hassan?color=00E676&style=flat-square&label=Stars&labelColor=1a1a2e)
 
 </div>
 
@@ -35,29 +33,31 @@
 
 ```txt
 const hasnat = {
-    role: "Frontend Developer",
+    role: "Associate Web Developer",
+    company: "Revnix",
     location: "Haripur, Khyber Pakhtunkhwa, Pakistan",
-    experience: "2+ years in production environments",
-    stack: ["React.js", "Next.js", "TypeScript"],
-    focus: "Scalable, accessible, production-ready web applications",
-    currentlyAt: "Revnix",
-    education: "BS Software Engineering @ Virtual University of Pakistan (in progress)"
+    since: "February 2024",
+    stack: ["TypeScript", "Next.js", "Python", "FastAPI", "PostgreSQL"],
+    focus: "Product platforms, end to end",
+    education: "BSc Software Engineering @ Virtual University of Pakistan (in progress)"
 };
 ```
 
-I'm a Frontend Developer with **2+ years of experience** building and shipping production web applications using **React.js, Next.js, and TypeScript**. My work spans across **9+ production products** — from client-facing platforms to internal tools — with a strong emphasis on component architecture, performance optimization, and clean, maintainable code.
+I build product platforms **end to end** — the interface, the API behind it, and the infrastructure it runs on.
 
-Beyond the frontend, I regularly work across the stack: integrating REST APIs, managing **PostgreSQL** and **MongoDB** databases with **Drizzle ORM**, and handling deployments through **Docker, GitHub Actions, Vercel, and Coolify**. I also conduct code reviews and mentor junior developers and interns, which keeps me equally focused on code quality and team growth.
+I joined **Revnix** as a web development intern in February 2024 and have been there since, as an Associate Web Developer from that August. It is my only employer, and the title has stayed the same while the scope has widened: client applications in **Next.js** and **PostgreSQL** first, then the admin interface of the **Nextly CMS**, then a product dashboard covering sessions, role-based access, two-factor sign-in, background jobs and billing state. Since mid-2026 most of my work has been backend — **FastAPI** routes and services, scheduled publishing and **pytest** coverage — alongside the platform foundation and course authoring of an internal learning system.
+
+Releases go out in **Docker** to **Hetzner Cloud** through **Coolify**, behind reverse proxies and health checks. Across this work I have reviewed and merged roughly **350 branches** from other developers.
 
 <table>
 <tr>
 <td>
 
 **🎯 Open To**
-- Frontend / Full-Stack Engineering roles
-- Freelance & contract-based product work
+- Full-stack or frontend roles on products that ship often
+- A limited amount of freelance and contract work
+- Remote, or hybrid around Haripur and Islamabad
 - Collaborating on open-source tooling
-- Mentorship and code review opportunities
 
 </td>
 </tr>
@@ -71,48 +71,42 @@ Beyond the frontend, I regularly work across the stack: integrating REST APIs, m
 
 **Languages**
 
-<img src="https://skillicons.dev/icons?i=js,ts,html,css&theme=dark" />
+<img src="https://skillicons.dev/icons?i=ts,js,python,html,css&theme=dark" />
+<br/>
+<img src="https://img.shields.io/badge/SQL-00E676?style=flat-square&labelColor=1a1a2e" />
 
 **Frontend**
 
-<img src="https://skillicons.dev/icons?i=react,nextjs,tailwind,materialui&theme=dark" />
+<img src="https://skillicons.dev/icons?i=nextjs,react,tailwind,sass,materialui&theme=dark" />
 <br/>
 <img src="https://img.shields.io/badge/shadcn%2Fui-000000?style=flat-square&logo=shadcnui&logoColor=white&labelColor=1a1a2e" />
-<img src="https://img.shields.io/badge/React_Hook_Form-EC5990?style=flat-square&logo=reacthookform&logoColor=white&labelColor=1a1a2e" />
-<img src="https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white&labelColor=1a1a2e" />
-<img src="https://img.shields.io/badge/Redux-764ABC?style=flat-square&logo=redux&logoColor=white&labelColor=1a1a2e" />
-<img src="https://img.shields.io/badge/Zustand-433E38?style=flat-square&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/Framer_Motion-0055FF?style=flat-square&logo=framer&logoColor=white&labelColor=1a1a2e" />
 <img src="https://img.shields.io/badge/TanStack_Query-FF4154?style=flat-square&logo=reactquery&logoColor=white&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/Zustand-433E38?style=flat-square&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/Zod-3E67B1?style=flat-square&logo=zod&logoColor=white&labelColor=1a1a2e" />
 
-**Backend & Databases**
+**Backend & APIs**
 
-<img src="https://skillicons.dev/icons?i=nodejs,postgres,mongodb,supabase&theme=dark" />
+<img src="https://skillicons.dev/icons?i=nodejs,fastapi,redis&theme=dark" />
+<br/>
+<img src="https://img.shields.io/badge/LangGraph-00B368?style=flat-square&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/REST_APIs-00E676?style=flat-square&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/JWT_%26_RBAC-00FF88?style=flat-square&logo=jsonwebtokens&logoColor=black&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/pytest-0A9EDC?style=flat-square&logo=pytest&logoColor=white&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/Auth.js-00FFAA?style=flat-square&labelColor=1a1a2e" />
+
+**Databases & ORMs**
+
+<img src="https://skillicons.dev/icons?i=postgres,mysql,mongodb,supabase,prisma&theme=dark" />
 <br/>
 <img src="https://img.shields.io/badge/Drizzle_ORM-C5F74F?style=flat-square&logoColor=black&labelColor=1a1a2e" />
-<img src="https://img.shields.io/badge/NextAuth%2FAuth.js-00FF88?style=flat-square&labelColor=1a1a2e" />
-<img src="https://img.shields.io/badge/REST_APIs-00E676?style=flat-square&labelColor=1a1a2e" />
 
-**Cloud, DevOps & Tooling**
+**Infrastructure & Tooling**
 
-<img src="https://skillicons.dev/icons?i=docker,git,github,figma,vscode,postman,vercel&theme=dark" />
+<img src="https://skillicons.dev/icons?i=docker,githubactions,nginx,vercel,git,github,figma,postman&theme=dark" />
 <br/>
-<img src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white&labelColor=1a1a2e" />
+<img src="https://img.shields.io/badge/Hetzner_Cloud-D50C2D?style=flat-square&logo=hetzner&logoColor=white&labelColor=1a1a2e" />
 <img src="https://img.shields.io/badge/Coolify-00B368?style=flat-square&labelColor=1a1a2e" />
-<img src="https://img.shields.io/badge/Cursor_IDE-000000?style=flat-square&labelColor=1a1a2e" />
-
-<br/>
-
----
-
-## 🤖 AI-Assisted Engineering
-
-> A note on this section: my CV doesn't list formal AI/ML engineering experience, so rather than overstate it, here's an honest snapshot of how AI tooling fits into my actual workflow.
-
-| Area | How I Use It |
-|---|---|
-| **AI Pair Programming** | Use Claude and Cursor IDE daily for code review, refactoring, and accelerating implementation |
-| **Workflow Integration** | Incorporate AI-assisted tooling into day-to-day frontend development at Revnix |
-| **Tooling Projects** | Built [`JSON to TOON`](#-featured-projects), a data-format conversion utility, as part of the internal product suite |
 
 <br/>
 
@@ -121,79 +115,101 @@ Beyond the frontend, I regularly work across the stack: integrating REST APIs, m
 ## 🚀 Featured Projects
 
 <details>
-<summary><b>🏗️ 21stCenturyEquipment</b></summary>
+<summary><b>⚙️ Rext AI</b> — content research, generation and publishing platform</summary>
 <br/>
 
-Client platform built with reusable React.js/Next.js components and REST API integrations, with a focus on improving responsive performance across devices.
+Next.js workspace dashboard and Python backend. My contributions include background generation jobs that survive navigation, generation-thread authorization at the API boundary, session reliability and revocation, the full two-factor sign-in journey, account and workspace permission controls, and billing state consolidated onto a single query cache. From mid-2026, FastAPI routes, services and scheduled tasks on the backend.
 
 | | |
 |---|---|
-| **Stack** | React.js, Next.js, TypeScript, REST APIs |
-| **Category** | Client Platform |
-| **Focus** | Reusable components, responsive performance |
-| **Repository** | Private / Client Project |
+| **Stack** | TypeScript, Next.js, Python, FastAPI, PostgreSQL, LangGraph, Redis, Docker |
+| **Role** | Full-stack contributor — dashboard, then backend and site |
+| **Period** | Nov 2025 – present |
+| **Live** | [rext.ai](https://rext.ai) |
+| **Repository** | Private |
 
 </details>
 
 <details>
-<summary><b>🏗️ 4RiversEquipment</b></summary>
+<summary><b>⚙️ Nextly</b> — open-source Next.js CMS and visual page builder</summary>
 <br/>
 
-Responsive, mobile-first client platform with optimized content rendering and production-grade feature delivery.
+Open-source CMS and visual page builder for Next.js. My work is the admin interface: collection management, field rendering and the form-builder plugin. I am a contributor, not the author.
 
 | | |
 |---|---|
-| **Stack** | React.js, Next.js, TypeScript |
-| **Category** | Client Platform |
-| **Focus** | Mobile-first design, content rendering optimization |
-| **Repository** | Private / Client Project |
+| **Stack** | Next.js 16, TypeScript, Turbopack, Tailwind CSS 4, Fumadocs |
+| **Role** | Admin UI developer |
+| **Period** | May 2025 – Jun 2026 |
+| **Live** | [nextlyhq.com](https://nextlyhq.com) |
+| **Repository** | [github.com/nextlyhq/nextly](https://github.com/nextlyhq/nextly) — public |
 
 </details>
 
 <details>
-<summary><b>🏗️ TheBackyard</b></summary>
+<summary><b>🏗️ Revnix</b> — agency site with service pages, pricing and case studies</summary>
 <br/>
 
-Accessible, performance-optimized frontend built directly from Figma designs for a production client.
+The company site and the CMS admin behind it, built on Nextly with Auth.js and Drizzle ORM.
 
 | | |
 |---|---|
-| **Stack** | React.js, Next.js, TypeScript |
-| **Category** | Client Platform |
-| **Focus** | Accessibility, design-to-code fidelity, performance |
-| **Repository** | Private / Client Project |
+| **Stack** | Next.js, TypeScript, Tailwind CSS, Nextly CMS, Auth.js, Drizzle ORM, TanStack Query |
+| **Role** | Full-stack developer — CMS admin and site |
+| **Period** | Mar 2025 – present |
+| **Live** | [revnix.com](https://revnix.com) |
+| **Repository** | Private |
 
 </details>
 
 <details>
-<summary><b>⚙️ Nextly CMS</b></summary>
+<summary><b>🔧 JSON to TOON</b> — converter that cuts LLM token usage</summary>
 <br/>
 
-Role-based internal CMS built with Admin, Editor, and Viewer permission tiers. Includes a custom-built CLI tool with token-based authentication, and integrates across multiple production websites.
+A free converter using TOON serialization to reduce token cost when passing structured data to language models. I contributed the frontend, SEO and analytics work rather than the converter itself.
 
 | | |
 |---|---|
-| **Stack** | React.js, Next.js, TypeScript, Node.js, PostgreSQL |
-| **Category** | Internal Product |
-| **Focus** | Role-based access control, CLI tooling, multi-site integration |
-| **Repository** | Private / Internal Project |
+| **Stack** | Next.js 16, React 19, @toon-format/toon, Shadcn UI, SSG |
+| **Role** | Frontend, SEO and analytics contributor |
+| **Period** | Apr 2026 – present |
+| **Live** | [jsontotoon.com](https://jsontotoon.com) |
+| **Repository** | Private |
 
 </details>
 
 <details>
-<summary><b>⚙️ Rext.ai · NextlyHQ · CodexSpot · JSON to TOON</b></summary>
+<summary><b>🔧 CodexSpot</b> — directory of AI developer tools and MCP servers</summary>
 <br/>
 
-Suite of internal products where frontend features were developed alongside REST API integration, PostgreSQL database management via Drizzle ORM, and Vercel/Coolify deployment configuration and production issue resolution.
+A curated directory of AI developer tools, MCP servers and browser-based utilities. My contribution was performance and infrastructure.
 
 | | |
 |---|---|
-| **Stack** | React.js, Next.js, TypeScript, PostgreSQL, Drizzle ORM |
-| **Category** | Internal Product Suite |
-| **Focus** | Full-stack feature development, deployment configuration |
-| **Repository** | Private / Internal Project |
+| **Stack** | Next.js, TypeScript, Tailwind CSS, Nextly SDK, PostgreSQL, Pagefind, GitHub Actions |
+| **Role** | Performance and infrastructure contributor |
+| **Period** | Jun 2026 – present |
+| **Live** | [codexspot.com](https://codexspot.com) |
+| **Repository** | Private |
 
 </details>
+
+> Each of these is a multi-contributor product. The **Role** row states what I worked on, not who built the whole thing. Full case studies are on [my portfolio](https://hasnat-hassan.me).
+
+<br/>
+
+---
+
+## 🌱 Open Source
+
+I contribute to **[Nextly](https://github.com/nextlyhq/nextly)**, an open-source CMS and visual page builder for Next.js, where my work is the admin interface.
+
+| Merged Pull Request | Description |
+|---|---|
+| [#5212](https://github.com/nextlyhq/nextly/pull/5212) | `fix(plugin-seo)` — read the links a page keeps in its own address fields |
+| [#5044](https://github.com/nextlyhq/nextly/pull/5044) | `fix(plugin-seo)` — a detail mapped to an entry's own date is not called missing |
+
+I am a contributor to Nextly and to JSON to TOON, not the author of either.
 
 <br/>
 
@@ -201,115 +217,50 @@ Suite of internal products where frontend features were developed alongside REST
 
 ## 💼 Experience
 
-### Frontend Developer
+### Associate Web Developer
 **Revnix — Haripur, Pakistan** &nbsp;|&nbsp; *August 2024 – Present*
 
-Deliver frontend development across 9+ production web applications, including client platforms and internal products, using React.js, Next.js, and TypeScript.
+One role, widening scope.
 
-- Built reusable component libraries and implemented responsive interfaces from Figma designs
-- Improved application performance through lazy loading, code splitting, dynamic imports, and rendering optimizations
-- Integrated REST APIs and worked with Supabase, PostgreSQL, MongoDB, and Drizzle ORM for backend integration and schema migrations
-- Contributed to Nextly CMS, implementing role-based content management and supporting production deployments via Docker, GitHub Actions, Vercel, and Coolify
-- Conducted code reviews, mentored junior developers and interns, and collaborated cross-functionally with designers and backend engineers
+- Started on client applications in Next.js, TypeScript and PostgreSQL with Drizzle ORM, owning schema migrations, API design and the interface
+- Moved onto platform work: the admin interface of Nextly CMS, then a product dashboard covering sessions, role-based access, two-factor sign-in, background jobs and billing state
+- Since mid-2026, backend engineering in Python — FastAPI routes, services, scheduled publishing and pytest coverage
+- Built the platform foundation, identity model and course authoring of an internal learning system
+- Ship releases in Docker to Hetzner Cloud through Coolify, behind reverse proxies and health checks, with GitHub Actions pipelines
+- Reviewed and merged roughly 350 branches from other developers across the team's repositories
 
-`React.js` `Next.js` `TypeScript` `PostgreSQL` `Drizzle ORM` `Docker` `Vercel`
+`Next.js` `TypeScript` `Python` `FastAPI` `PostgreSQL` `Drizzle ORM` `Docker` `GitHub Actions`
 
 <br/>
 
-### Frontend Development Intern
+### Web Development Intern
 **Revnix — Haripur, Pakistan** &nbsp;|&nbsp; *February 2024 – July 2024*
 
-- Contributed to production React.js and Next.js applications by building UI components, integrating features, and fixing bugs
-- Collaborated through Git workflows, leading to promotion to Frontend Developer
+- Translated Figma designs into responsive React and Next.js components
+- Integrated REST APIs with real loading and error states
+- Fixed production bugs across live client codebases under review
 
-`React.js` `Next.js` `Git` `UI Development`
-
-<br/>
-
----
-
-## 🏆 Achievements
-
-<div align="center">
-
-| Recognition | Details |
-|---|---|
-| 🚀 **Promoted to Frontend Developer** | Advanced from Frontend Development Intern to full-time Frontend Developer at Revnix in under 6 months (Feb 2024 → Aug 2024) |
-| 🏗️ **9+ Production Applications Shipped** | Delivered frontend development across 9+ live client and internal products using React.js, Next.js, and TypeScript |
-| ⚙️ **Built an Internal CMS Platform** | Designed and developed Nextly CMS — a role-based system (Admin/Editor/Viewer) with a custom CLI tool and token-based authentication |
-| 🧑‍🏫 **Mentored Junior Developers** | Conducted code reviews and mentored junior developers and interns while managing production workloads |
-| 📚 **Continuous Learner** | Completed 4 professional courses in HTML5/CSS3, JavaScript, React, and Next.js to build a strong full-stack foundation |
-
-</div>
+`React` `Next.js` `Tailwind CSS` `REST APIs`
 
 <br/>
 
 ---
 
-## 📜 Certifications & Courses
+## 📊 A Note on This Profile
 
 <div align="center">
 
-### Udemy
+<table>
+<tr>
+<td>
 
-[![HTML5 & CSS3](https://img.shields.io/badge/Design%20%26%20Develop%20a%20Killer%20Website%20with%20HTML5%20%26%20CSS3-00B368?style=for-the-badge&logo=udemy&logoColor=white&labelColor=1a1a2e)](https://www.udemy.com/course/design-and-develop-a-killer-website-with-html5-and-css3/)
+Most of my professional work is committed under my work account, **[@hasnat-rx](https://github.com/hasnat-rx)**, and lives in **private** client and product repositories — roughly **1,540 commits across 30 repositories** since November 2024.
 
-[![Modern JavaScript](https://img.shields.io/badge/Modern%20JavaScript%20From%20The%20Beginning-00FF88?style=for-the-badge&logo=udemy&logoColor=white&labelColor=1a1a2e)](https://www.udemy.com/course/modern-javascript-from-the-beginning/)
+The public contribution graph on *this* account shows only a small part of that, which is why you will not find my day-to-day work here. The company snake below is the honest picture.
 
-[![The Ultimate React Course](https://img.shields.io/badge/The%20Ultimate%20React%20Course-00E676?style=for-the-badge&logo=udemy&logoColor=white&labelColor=1a1a2e)](https://www.udemy.com/course/the-ultimate-react-course/)
-
-[![Next.js Full Stack](https://img.shields.io/badge/Next.js%20%E2%80%94%20Build%20Full%20Stack%20Apps%20with%20Next.js%20%26%20TypeScript-00FFAA?style=for-the-badge&logo=udemy&logoColor=white&labelColor=1a1a2e)](https://www.udemy.com/course/nextjs-build-full-stack-apps-with-nextjs-using-redux/)
-
-</div>
-
-<br/>
-
----
-
-## 💻 Coding Profiles
-
-<div align="center">
-
-*No coding profile links (LeetCode, GeeksforGeeks, HackerRank, CodeChef) were on your CV — send me the usernames and I'll add premium badges here.*
-
-</div>
-
-<br/>
-
----
-
-## 📊 GitHub Analytics
-
-<div align="center">
-
-<img src="https://github-readme-stats.vercel.app/api?username=hasnat-hassan&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=5CFFB8&icon_color=00FFAA&text_color=C9D1D9" width="49%" />
-<img src="https://github-readme-streak-stats.herokuapp.com/?user=hasnat-hassan&theme=tokyonight&hide_border=true&background=0D1117&stroke=00FF88&ring=00FFAA&fire=5CFFB8&currStreakLabel=5CFFB8" width="49%" />
-
-<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=hasnat-hassan&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=5CFFB8&text_color=C9D1D9" width="49%" />
-
-</div>
-
-<br/>
-
----
-
-## 🏅 GitHub Trophies
-
-<div align="center">
-
-<img src="https://github-profile-trophy.vercel.app/?username=hasnat-hassan&theme=matrix&no-frame=true&row=1&column=6&margin-w=8" />
-
-</div>
-
-<br/>
-
----
-
-## 📈 Contribution Activity
-
-<div align="center">
-
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=hasnat-hassan&theme=tokyo-night&hide_border=true&bg_color=0D1117&color=5CFFB8&line=00FF88&point=00FFAA" width="100%" />
+</td>
+</tr>
+</table>
 
 </div>
 
@@ -368,22 +319,39 @@ Deliver frontend development across 9+ production web applications, including cl
 ## 🎯 Current Focus
 
 ```yaml
-Learning:
-  - Software Engineering fundamentals (BS @ Virtual University of Pakistan)
-  - Deeper backend architecture & database design patterns
-
 Building:
-  - Production-ready frontend systems across 9+ live products @ Revnix
-  - Internal tooling (Nextly CMS, JSON to TOON, and related internal products)
+  - Rext AI — Next.js dashboard and Python/FastAPI backend
+  - Revnix Learning — platform foundation, identity model, course authoring
 
-Exploring:
-  - AI-assisted development workflows (Claude, Cursor IDE)
-  - Full-stack ownership from Figma to deployment
+Learning:
+  - BSc Software Engineering @ Virtual University of Pakistan
+  - Backend architecture and database design patterns
+
+Working With:
+  - TypeScript and Next.js on the front
+  - Python and FastAPI, or Node.js with PostgreSQL and Drizzle, behind it
+  - Docker to Hetzner Cloud through Coolify
 
 Open To:
-  - Frontend / Full-Stack Engineering opportunities
-  - Collaborative and open-source projects
+  - Full-stack or frontend roles on products that ship often
+  - Limited freelance and contract work
+  - Remote, or hybrid around Haripur and Islamabad
 ```
+
+<br/>
+
+---
+
+## 🎓 Education
+
+<div align="center">
+
+| Qualification | Institution | Period |
+|---|---|---|
+| **BSc Software Engineering** | Virtual University of Pakistan | 2025 – present |
+| **DAE, Information & Communication Technology** | Construction Technology and Training Institute | 2020 – 2023 |
+
+</div>
 
 <br/>
 
@@ -393,10 +361,10 @@ Open To:
 
 <div align="center">
 
-[![Gmail](https://img.shields.io/badge/Gmail-hasnathassan397%40gmail.com-00B368?style=for-the-badge&logo=gmail&logoColor=white&labelColor=1a1a2e)](mailto:hasnathassan397@gmail.com)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-hasnat--hassan-00FF88?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=1a1a2e)](https://linkedin.com/in/hasnat-hassan)
-[![GitHub](https://img.shields.io/badge/GitHub-hasnat--hassan-00E676?style=for-the-badge&logo=github&logoColor=white&labelColor=1a1a2e)](https://github.com/hasnat-hassan)
 [![Portfolio](https://img.shields.io/badge/Portfolio-hasnat--hassan.me-00FFAA?style=for-the-badge&logo=vercel&logoColor=white&labelColor=1a1a2e)](https://hasnat-hassan.me)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-hasnat--hassan-00FF88?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=1a1a2e)](https://linkedin.com/in/hasnat-hassan)
+[![Gmail](https://img.shields.io/badge/Gmail-hasnathassan397%40gmail.com-00B368?style=for-the-badge&logo=gmail&logoColor=white&labelColor=1a1a2e)](mailto:hasnathassan397@gmail.com)
+[![Phone](https://img.shields.io/badge/Phone-%2B92%20307%209114060-00E676?style=for-the-badge&logo=whatsapp&logoColor=white&labelColor=1a1a2e)](tel:+923079114060)
 
 </div>
 
