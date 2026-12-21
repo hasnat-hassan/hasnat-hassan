@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile cards preview</title>
+<style>
+  body { margin:0; font:14px ui-monospace,monospace; background:#0d1117; color:#e6edf3 }
+  .bar { position:sticky; top:0; z-index:9; display:flex; gap:10px; align-items:center;
+         padding:12px 20px; background:#161b22; border-bottom:1px solid #30363d }
+  button { font:inherit; padding:6px 14px; border-radius:6px; border:1px solid #30363d;
+           background:#21262d; color:#e6edf3; cursor:pointer }
+  button[aria-pressed="true"] { background:#1f6feb; border-color:#1f6feb }
+  .panes { display:flex; gap:0; align-items:flex-start }
+  .pane { flex:1 1 0; min-width:0; padding:28px 20px }
+  .pane h2 { font-size:12px; letter-spacing:.14em; text-transform:uppercase; opacity:.6; margin:0 0 14px }
+  /* GitHub renders a README column at 1012px. */
+  .readme { max-width:1012px; margin:0 auto; text-align:center; line-height:0 }
+  .readme img { max-width:100%; vertical-align:top; margin:6px 0 }
+  .pane.light { background:#ffffff }
+  .pane.light h2 { color:#1f2328 }
+  .pane.dark { background:#0d1117 }
+  body.single .pane.dark, body.single-dark .pane.light { display:none }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>Profile cards</strong>
+  <button id="both" aria-pressed="true">Both</button>
+  <button id="l" aria-pressed="false">Light only</button>
+  <button id="d" aria-pressed="false">Dark only</button>
+  <button id="reload">Reload cards</button>
+  <span style="opacity:.6">README column is 1012px, as on GitHub</span>
+</div>
+<div class="panes">
+  <div class="pane light"><h2>Light</h2><div class="readme" id="rl"></div></div>
+  <div class="pane dark"><h2>Dark</h2><div class="readme" id="rd"></div></div>
+</div>
+<script>
+const FULL = ['header','about','stack'];
+const PAIRS = [['stats','languages']];
+const rows = [
+  {type:'full', name:'header'},
+  {type:'full', name:'about'},
+  {type:'full', name:'stack'},
+  {type:'pair', names:['stats','languages']},
+  {type:'full', name:'streak'},
+  {type:'full', name:'projects'},
+  {type:'pair', names:['project-1','project-2']},
+  {type:'pair', names:['project-3','project-4']},
+  {type:'quad', names:['link-1','link-2','link-3','link-4']},
+  {type:'full', name:'footer'},
+];
+function build(theme, host) {
+  const bust = '?t=' + Date.now();
+  host.innerHTML = rows.map(r => {
+    if (r.type === 'full') return img(r.name, theme, '100%', bust);
+    if (r.type === 'pair') return '<div>' + r.names.map(n => img(n, theme, '49%', bust)).join(' ') + '</div>';
+    return '<div>' + r.names.map(n => img(n, theme, '23%', bust)).join(' ') + '</div>';
+  }).join('\n');
+}
+const img = (n, theme, w, bust) =>
+  `<img src="cards/${n}-${theme}.svg${bust}" width="${w}" alt="${n}">`;
+function render() { build('light', rl); build('dark', rd); }
+render();
+reload.onclick = render;
+const set = (mode) => {
+  document.body.className = mode === 'both' ? '' : mode === 'light' ? 'single' : 'single-dark';
+  for (const [el, m] of [[both,'both'],[l,'light'],[d,'dark']]) el.setAttribute('aria-pressed', String(m === mode));
+};
+both.onclick = () => set('both'); l.onclick = () => set('light'); d.onclick = () => set('dark');
+</script>
+</body>
+</html>

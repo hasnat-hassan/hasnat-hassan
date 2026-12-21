@@ -1,0 +1,81 @@
+{
+  "username": "hasnat-hassan",
+  "displayName": "HASNAT",
+  "fullName": "Hasnat Hassan",
+  "role": "Associate Web Developer — product platforms, end to end",
+  "location": "Haripur, Khyber Pakhtunkhwa, Pakistan",
+  "accent": "red",
+  "avatarCrop": { "side": 0.63, "left": 0.12, "top": 0.141 },
+  "about": [
+    {
+      "message": "Rext AI — FastAPI routes, services and scheduled publishing",
+      "date": "today"
+    },
+    {
+      "message": "Learning backend architecture and database design patterns",
+      "date": "this week"
+    },
+    {
+      "message": "Shipped Revnix Learning — platform foundation, identity, course authoring",
+      "date": "last month"
+    },
+    {
+      "message": "Joined Revnix as a web development intern",
+      "date": "Feb 2024"
+    }
+  ],
+  "stack": [
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "Python", "icon": "python" },
+    { "name": "Next.js", "icon": "nextdotjs" },
+    { "name": "React", "icon": "react" },
+    { "name": "Tailwind", "icon": "tailwindcss" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "FastAPI", "icon": "fastapi" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "Redis", "icon": "redis" },
+    { "name": "Drizzle", "icon": "drizzle" },
+    { "name": "Prisma", "icon": "prisma" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Nginx", "icon": "nginx" },
+    { "name": "Actions", "icon": "githubactions" },
+    { "name": "Git", "icon": "git" }
+  ],
+  "projects": [
+    {
+      "name": "Rext AI",
+      "url": "https://rext.ai",
+      "description": "Content research, generation and publishing platform.",
+      "language": "TypeScript",
+      "tags": ["Next.js", "FastAPI", "Postgres"]
+    },
+    {
+      "name": "Nextly",
+      "url": "https://github.com/nextlyhq/nextly",
+      "description": "Open-source Next.js CMS and visual page builder.",
+      "language": "TypeScript",
+      "tags": ["CMS", "Turbopack", "OSS"]
+    },
+    {
+      "name": "Revnix",
+      "url": "https://revnix.com",
+      "description": "Agency site and the CMS admin behind it.",
+      "language": "TypeScript",
+      "tags": ["Next.js", "Auth.js", "Drizzle"]
+    },
+    {
+      "name": "JSON to TOON",
+      "url": "https://jsontotoon.com",
+      "description": "Converter that cuts LLM token usage.",
+      "language": "TypeScript",
+      "tags": ["Next.js", "SSG", "SEO"]
+    }
+  ],
+  "links": [
+    { "label": "GitHub", "icon": "github", "url": "https://github.com/hasnat-hassan" },
+    { "label": "LinkedIn", "icon": "linkedin", "url": "https://linkedin.com/in/hasnat-hassan" },
+    { "label": "Portfolio", "icon": "vercel", "url": "https://hasnat-hassan.me" },
+    { "label": "Email", "icon": "gmail", "url": "mailto:hasnathassan397@gmail.com" }
+  ]
+}
