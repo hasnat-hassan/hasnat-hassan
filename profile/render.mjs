@@ -286,8 +286,28 @@ async function avatarCells() {
     }
   }
 
-  // Reclaim enclosed holes. A bright cheek can connect to the border through a
-  // one-cell gap, which would otherwise punch the middle out of the face.
+  // Close short vertical gaps, column by column. A bright band across the face,
+  // such as the highlight under the eyes, reaches the border along the jaw and
+  // the flood then sweeps the whole row out, slicing the face in two. Those
+  // gaps are only a few rows deep; the real background between the neck and a
+  // shoulder runs off the bottom edge, so it has no cell below it and survives.
+
+
+  const MAX_GAP = 6
+  for (let x = 0; x < GRID; x++) {
+    let run = 0
+    for (let y = 0; y < GRID; y++) {
+      if (bg[y * GRID + x]) { run += 1; continue }
+      // A run bounded by subject above and below, and short enough, is a hole.
+      if (run > 0 && run <= MAX_GAP && y - run - 1 >= 0 && !bg[(y - run - 1) * GRID + x]) {
+        for (let k = y - run; k < y; k++) bg[k * GRID + x] = 0
+      }
+      run = 0
+    }
+  }
+
+  // Then reclaim any pocket with subject on all four sides. The pass above
+  // repopulates the rows, which is what lets this one see across them.
   const enclosed = (i) => {
     const x = i % GRID, y = (i / GRID) | 0
     let l = false, r = false, u = false, d = false
@@ -298,6 +318,7 @@ async function avatarCells() {
     return l && r && u && d
   }
   for (const i of [...bg.keys()].filter((i) => bg[i] && enclosed(i))) bg[i] = 0
+
 
   // Drop small islands, so a stray patch of backdrop does not read as a shape.
   const seen = new Uint8Array(GRID * GRID)
@@ -318,6 +339,7 @@ async function avatarCells() {
     }
     if (island.length < 16) for (const i of island) bg[i] = 1
   }
+
 
   // Restretch across the subject alone. Measured against the whole crop the
   // backdrop eats most of the range and the face comes out as one flat mass.
