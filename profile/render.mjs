@@ -612,11 +612,11 @@ async function footerCard(theme) {
 
 /* ── README ───────────────────────────────────────────────────────────── */
 
-const pic = (name, alt, width) => `<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg">
-  <img alt="${esc(alt)}" src="profile/cards/${name}-light.svg" width="${width}">
-</picture>`
+// One line per block, with no newlines inside it: GitHub's markdown renderer
+// hoists the children out of a <picture> that is split across lines, which
+// leaves an empty <picture> and the light card showing in dark mode.
+const pic = (name, alt, width) =>
+  `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg"><img alt="${esc(alt)}" src="profile/cards/${name}-light.svg" width="${width}"></picture>`
 
 function readme() {
   const p = config.projects
