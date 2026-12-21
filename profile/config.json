@@ -18,9 +18,9 @@
   "location": "Haripur, Khyber Pakhtunkhwa, Pakistan",
   "accent": "mono",
   "avatarCrop": {
-    "side": 0.63,
-    "left": 0.12,
-    "top": 0.141
+    "side": 0.52,
+    "left": 0.174,
+    "top": 0.159
   },
   "about": [
     {
@@ -111,22 +111,22 @@
       "name": "Rext AI",
       "url": "https://rext.ai",
       "description": "Content research, generation and publishing platform.",
-      "language": "TypeScript",
+      "language": "Python",
       "tags": [
-        "Next.js",
         "FastAPI",
+        "LangGraph",
         "Postgres"
       ]
     },
     {
-      "name": "Nextly",
-      "url": "https://github.com/nextlyhq/nextly",
-      "description": "Open-source Next.js CMS and visual page builder.",
+      "name": "Rext AI Dashboard",
+      "url": "https://hasnat-hassan.me/work?p=rext-admin",
+      "description": "The workspace users run content generation in.",
       "language": "TypeScript",
       "tags": [
-        "CMS",
-        "Turbopack",
-        "OSS"
+        "Next.js",
+        "Auth.js",
+        "TanStack"
       ]
     },
     {
@@ -136,19 +136,74 @@
       "language": "TypeScript",
       "tags": [
         "Next.js",
-        "Auth.js",
-        "Drizzle"
+        "Nextly CMS",
+        "Auth.js"
+      ]
+    },
+    {
+      "name": "Revnix Learning",
+      "url": "https://hasnat-hassan.me/work?p=revnix-lms",
+      "description": "Evidence-based learning, assessment and skills tracking.",
+      "language": "TypeScript",
+      "tags": [
+        "Next.js",
+        "Drizzle",
+        "Zod"
+      ]
+    },
+    {
+      "name": "Nextly",
+      "url": "https://github.com/nextlyhq/nextly",
+      "description": "Open-source Next.js CMS and visual schema builder.",
+      "language": "TypeScript",
+      "tags": [
+        "Next.js 16",
+        "Turbopack",
+        "OSS"
       ]
     },
     {
       "name": "JSON to TOON",
       "url": "https://jsontotoon.com",
-      "description": "Converter that cuts LLM token usage.",
+      "description": "Converter that cuts LLM token cost by 30-60%.",
       "language": "TypeScript",
       "tags": [
-        "Next.js",
-        "SSG",
+        "Next.js 16",
+        "React 19",
         "SEO"
+      ]
+    },
+    {
+      "name": "CodexSpot",
+      "url": "https://codexspot.com",
+      "description": "Directory of AI developer tools and MCP servers.",
+      "language": "TypeScript",
+      "tags": [
+        "Nextly SDK",
+        "Postgres",
+        "Pagefind"
+      ]
+    },
+    {
+      "name": "Ficonz",
+      "url": "https://ficonz-frontend.vercel.app",
+      "description": "CMS-backed icon library with theme-aware branding.",
+      "language": "TypeScript",
+      "tags": [
+        "Nextly CMS",
+        "Actions",
+        "Auth"
+      ]
+    },
+    {
+      "name": "Dealership Platforms",
+      "url": "https://21stcenturyequipment.com",
+      "description": "Three John Deere dealership and retail platforms.",
+      "language": "TypeScript",
+      "tags": [
+        "React",
+        "Nextly CMS",
+        "Postgres"
       ]
     }
   ],

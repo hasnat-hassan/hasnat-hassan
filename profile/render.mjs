@@ -602,11 +602,11 @@ async function projectsHeadingCard(theme) {
   const h = 108
   let body = `
 <text class="t an fade" x="54" y="58" font-size="28" font-weight="700" style="animation-delay:.2s">Projects</text>
-<text class="d an fade" x="54" y="84" font-size="15" style="animation-delay:.35s">Four things I work on. Each card is a link.</text>`
+<text class="d an fade" x="54" y="84" font-size="15" style="animation-delay:.35s">${config.projects.length} things I work on. Each card is a link.</text>`
   for (let i = 0; i < 18; i++) {
     body += `<rect class="an pop" x="${W - 60 - i * 18}" y="46" width="12" height="12" rx="3" fill="${t.ramp[i % 3 === 0 ? 3 : i % 3 === 1 ? 2 : 1]}" style="animation-delay:${r2(0.4 + i * 0.05)}s"/>`
   }
-  await card({ name: 'projects', w: W, h, theme, period: 11.7, chars: 'ProjectsFour things I work on. Each card is a link.', body })
+  await card({ name: 'projects', w: W, h, theme, period: 11.7, chars: `Projects${config.projects.length} things I work on. Each card is a link.`, body })
 }
 
 async function projectCard(theme, project, index) {
@@ -671,6 +671,18 @@ async function footerCard(theme) {
 const pic = (name, alt, width) =>
   `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/${name}-light.svg"><img alt="${esc(alt)}" src="profile/cards/${name}-light.svg" width="${width}"></picture>`
 
+// Two to a row at 49%. An odd last project stays 49% and centres itself in the
+// surrounding div: stretching it to full width would scale its type up with it.
+function projectRows(projects) {
+  const anchor = (project, i) =>
+    `<a href="${esc(project.url)}">${pic(`project-${i + 1}`, `${project.name} — ${project.description}`, '49%')}</a>`
+  const rows = []
+  for (let i = 0; i < projects.length; i += 2) {
+    rows.push(projects.slice(i, i + 2).map((project, k) => anchor(project, i + k)).join('\n'))
+  }
+  return rows.join('\n\n')
+}
+
 function readme() {
   const p = config.projects
   const l = config.links
@@ -690,11 +702,7 @@ ${data.profiles.map((pr) => pic(`streak-${pr.id}`, `${pr.label} contributions as
 
 ${pic('projects', 'Projects', '100%')}
 
-<a href="${esc(p[0].url)}">${pic('project-1', `${p[0].name} — ${p[0].description}`, '49%')}</a>
-<a href="${esc(p[1].url)}">${pic('project-2', `${p[1].name} — ${p[1].description}`, '49%')}</a>
-
-<a href="${esc(p[2].url)}">${pic('project-3', `${p[2].name} — ${p[2].description}`, '49%')}</a>
-<a href="${esc(p[3].url)}">${pic('project-4', `${p[3].name} — ${p[3].description}`, '49%')}</a>
+${projectRows(p)}
 
 ${l.map((link, i) => `<a href="${esc(link.url)}">${pic(`link-${i + 1}`, link.label, '23%')}</a>`).join('\n')}
 
