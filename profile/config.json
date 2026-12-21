@@ -20,7 +20,8 @@
   "avatarCrop": {
     "side": 0.6,
     "left": 0.138,
-    "top": 0.146
+    "top": 0.146,
+    "tolerance": 80
   },
   "about": [
     {

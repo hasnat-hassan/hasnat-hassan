@@ -245,15 +245,15 @@ const GRID = 40
 // plain backdrop. The theme decides which way round the shades run.
 async function avatarCells() {
   const meta = await sharp(join(HERE, 'avatar.jpg')).metadata()
-  // Fractions of the source image. Swap the photo, retune these three numbers.
+  // Fractions of the source image, plus how far from the backdrop's colour a
+  // cell must be to count as subject. Swap the photo, retune these.
   const c = config.avatarCrop ?? { side: 0.63, left: 0.12, top: 0.141 }
   const side = Math.round(Math.min(meta.width, meta.height) * c.side)
   const left = Math.max(0, Math.min(Math.round(meta.width * c.left), meta.width - side))
   const top = Math.max(0, Math.min(Math.round(meta.height * c.top), meta.height - side))
   const { data: px } = await sharp(join(HERE, 'avatar.jpg'))
     .extract({ left, top, width: side, height: side })
-    // Sharpening darkens the edge between skin and backdrop. Without it the
-    // flood fill below leaks along a bright cheek and hollows out the face.
+    // Crisper edges between skin, hair and collar once the grid is this coarse.
     .sharpen({ sigma: Math.max(1, side / 40), m1: 0, m2: 3 })
     .resize(GRID, GRID, { fit: 'fill', kernel: 'lanczos3' })
     .removeAlpha()
@@ -269,11 +269,27 @@ async function avatarCells() {
   const hi = sorted[Math.floor(sorted.length * 0.98)]
   const norm = lum.map((v) => Math.max(0, Math.min(1, (v - lo) / Math.max(0.001, hi - lo))))
 
-  // The backdrop is whatever is bright and reachable from the border.
-  const THRESHOLD = config.avatarCrop?.backdrop ?? 0.62
+  // The backdrop is whatever is close to the backdrop's own colour and
+  // reachable from the border. Brightness alone cannot do this: a lit cheek is
+  // as bright as the sky behind it, so a luminance flood walks in through the
+  // face and eats whole rows. Colour can, because the sky is blue and skin,
+  // hair and collar are not, however brightly lit.
+  const rgb = (i) => [px[i * 3], px[i * 3 + 1], px[i * 3 + 2]]
+  const border = []
+  for (let i = 0; i < GRID; i++) {
+    border.push(i, (GRID - 1) * GRID + i, i * GRID, i * GRID + GRID - 1)
+  }
+  // Median, not mean, so a shoulder running off the edge cannot drag it.
+  const backdrop = [0, 1, 2].map((k) => {
+    const channel = border.map((i) => rgb(i)[k]).sort((a, b) => a - b)
+    return channel[channel.length >> 1]
+  })
+  const apart = (i) => Math.hypot(...rgb(i).map((v, k) => v - backdrop[k]))
+
+  const TOLERANCE = c.tolerance ?? 80
   const bg = new Uint8Array(GRID * GRID)
   const queue = []
-  const seed = (i) => { if (!bg[i] && norm[i] > THRESHOLD) { bg[i] = 1; queue.push(i) } }
+  const seed = (i) => { if (!bg[i] && apart(i) < TOLERANCE) { bg[i] = 1; queue.push(i) } }
   for (let i = 0; i < GRID; i++) {
     seed(i); seed((GRID - 1) * GRID + i); seed(i * GRID); seed(i * GRID + GRID - 1)
   }
@@ -285,40 +301,6 @@ async function avatarCells() {
       seed(ny * GRID + nx)
     }
   }
-
-  // Close short vertical gaps, column by column. A bright band across the face,
-  // such as the highlight under the eyes, reaches the border along the jaw and
-  // the flood then sweeps the whole row out, slicing the face in two. Those
-  // gaps are only a few rows deep; the real background between the neck and a
-  // shoulder runs off the bottom edge, so it has no cell below it and survives.
-
-
-  const MAX_GAP = 6
-  for (let x = 0; x < GRID; x++) {
-    let run = 0
-    for (let y = 0; y < GRID; y++) {
-      if (bg[y * GRID + x]) { run += 1; continue }
-      // A run bounded by subject above and below, and short enough, is a hole.
-      if (run > 0 && run <= MAX_GAP && y - run - 1 >= 0 && !bg[(y - run - 1) * GRID + x]) {
-        for (let k = y - run; k < y; k++) bg[k * GRID + x] = 0
-      }
-      run = 0
-    }
-  }
-
-  // Then reclaim any pocket with subject on all four sides. The pass above
-  // repopulates the rows, which is what lets this one see across them.
-  const enclosed = (i) => {
-    const x = i % GRID, y = (i / GRID) | 0
-    let l = false, r = false, u = false, d = false
-    for (let k = x - 1; k >= 0; k--) if (!bg[y * GRID + k]) { l = true; break }
-    for (let k = x + 1; k < GRID; k++) if (!bg[y * GRID + k]) { r = true; break }
-    for (let k = y - 1; k >= 0; k--) if (!bg[k * GRID + x]) { u = true; break }
-    for (let k = y + 1; k < GRID; k++) if (!bg[k * GRID + x]) { d = true; break }
-    return l && r && u && d
-  }
-  for (const i of [...bg.keys()].filter((i) => bg[i] && enclosed(i))) bg[i] = 0
-
 
   // Drop small islands, so a stray patch of backdrop does not read as a shape.
   const seen = new Uint8Array(GRID * GRID)
@@ -339,6 +321,37 @@ async function avatarCells() {
     }
     if (island.length < 16) for (const i of island) bg[i] = 1
   }
+
+  // The silhouette must be one piece with no row missing out of its middle.
+  // Both ways this has failed before were the flood walking into the subject:
+  // once slicing the face in two, once shaving the shoulders off the sides.
+  const rows = []
+  for (let y = 0; y < GRID; y++) {
+    let n = 0
+    for (let x = 0; x < GRID; x++) if (!bg[y * GRID + x]) n++
+    rows.push(n)
+  }
+  const first = rows.findIndex((n) => n > 0)
+  const last = rows.length - 1 - [...rows].reverse().findIndex((n) => n > 0)
+  const hollow = rows.slice(first, last + 1).findIndex((n) => n === 0)
+  if (first < 0) throw new Error('avatar: the mask is empty, tolerance is too high')
+  if (hollow >= 0) throw new Error(`avatar: row ${first + hollow} is empty inside the silhouette, tolerance is too low`)
+  const reached = new Uint8Array(GRID * GRID)
+  const walk = [bg.findIndex((v) => !v)]
+  reached[walk[0]] = 1
+  let size = 0
+  while (walk.length) {
+    const i = walk.pop(); size++
+    const x = i % GRID, y = (i / GRID) | 0
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy
+      if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) continue
+      const j = ny * GRID + nx
+      if (!reached[j] && !bg[j]) { reached[j] = 1; walk.push(j) }
+    }
+  }
+  const total = bg.reduce((n, v) => n + (v ? 0 : 1), 0)
+  if (size !== total) throw new Error(`avatar: the silhouette is in more than one piece (${size} of ${total} cells connected)`)
 
 
   // Restretch across the subject alone. Measured against the whole crop the
