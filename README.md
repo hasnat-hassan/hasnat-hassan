@@ -10,7 +10,9 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/stats-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/stats-light.svg"><img alt="Commits, pull requests, issues, stars and repositories" src="profile/cards/stats-light.svg" width="49%"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/languages-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/languages-light.svg"><img alt="Language split across my repositories" src="profile/cards/languages-light.svg" width="49%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-light.svg"><img alt="A year of contributions, with my longest streak" src="profile/cards/streak-light.svg" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-personal-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-personal-light.svg"><img alt="Personal contributions as @hasnat-hassan, a year with the longest streak lit" src="profile/cards/streak-personal-light.svg" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/streak-company-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/streak-company-light.svg"><img alt="Company contributions as @hasnat-rx, a year with the longest streak lit" src="profile/cards/streak-company-light.svg" width="100%"></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/projects-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/projects-light.svg"><img alt="Projects" src="profile/cards/projects-light.svg" width="100%"></picture>
 

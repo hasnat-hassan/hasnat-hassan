@@ -27,11 +27,13 @@ const SAMPLE = {
     { name: 'CSS', color: '#563d7c', percent: 7 },
     { name: 'HTML', color: '#e34c26', percent: 5 },
   ],
-  calendar: sampleCalendar(),
-  streaks: { longest: { length: 23, start: '2026-04-02', end: '2026-04-24' }, current: { length: 6, start: '2026-12-16', end: '2026-12-21' } },
+  profiles: [
+    { id: 'personal', label: 'Personal', username: 'you', calendar: sampleCalendar(0.72), streaks: { longest: { length: 23, start: '2026-04-02', end: '2026-04-24' }, current: { length: 6, start: '2026-12-16', end: '2026-12-21' } } },
+    { id: 'company', label: 'Company', username: 'you-at-work', calendar: sampleCalendar(0.34), streaks: { longest: { length: 48, start: '2026-02-03', end: '2026-03-22' }, current: { length: 11, start: '2026-12-11', end: '2026-12-21' } } },
+  ],
 }
 
-function sampleCalendar() {
+function sampleCalendar(quiet = 0.72) {
   // Deterministic, so a sample render does not churn the repo on every run.
   let seed = 20261221
   const rand = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648)
@@ -40,7 +42,7 @@ function sampleCalendar() {
   for (let i = 364; i >= 0; i--) {
     const d = new Date(end.getTime() - i * 86400000)
     const r = rand()
-    days.push({ date: d.toISOString().slice(0, 10), count: r > 0.72 ? Math.floor(rand() * 11) : r > 0.5 ? Math.floor(rand() * 4) : 0 })
+    days.push({ date: d.toISOString().slice(0, 10), count: r > quiet ? Math.floor(rand() * 11) : r > quiet * 0.7 ? Math.floor(rand() * 4) : 0 })
   }
   return { total: days.reduce((a, b) => a + b.count, 0), private: 0, from: days[0].date, to: days.at(-1).date, days }
 }
@@ -48,6 +50,8 @@ function sampleCalendar() {
 let data
 try {
   data = JSON.parse(await readFile(join(HERE, 'data', 'github.json'), 'utf8'))
+  // A file written by an older fetch.mjs is not worth half-rendering.
+  if (!Array.isArray(data.profiles) || !data.stats) throw new Error('stale shape')
 } catch {
   data = SAMPLE
 }
@@ -103,15 +107,14 @@ const THEMES = Object.fromEntries(
 )
 const ACCENT = (theme) => theme.ramp[3]
 
-// Seven shades for the avatar, interpolated across the five-step ramp.
-function ramp7(theme) {
-  const stops = theme.ramp.map(hexToRgb)
-  return Array.from({ length: 7 }, (_, i) => {
-    const t = (i / 6) * (stops.length - 1)
-    const a = stops[Math.floor(t)], b = stops[Math.min(stops.length - 1, Math.ceil(t))], f = t - Math.floor(t)
-    return toHex([0, 1, 2].map((c) => a[c] + (b[c] - a[c]) * f))
-  })
+// Seven shades for the avatar. Index 0 is the card itself (the plain backdrop
+// of the photo), 1..6 run dim to bright in dark mode and pale to deep in light,
+// so the face reads the same way round in both.
+const AVATAR_RAMP = {
+  dark: ['#140A0B', '#6E0C11', '#8E1116', '#AE1218', '#D1131A', '#EE3A3E', '#FF9094'],
+  light: ['#FBF3EC', '#F7DDD6', '#F3B8B0', '#EC8178', '#E1141A', '#AE0D12', '#6E090C'],
 }
+const avatarRamp = (theme) => AVATAR_RAMP[theme].map((c) => rotate(c, SHIFT))
 
 /* ── Font ─────────────────────────────────────────────────────────────────
    JetBrains Mono, subset to the glyphs a card actually uses, base64 inside it. */
@@ -139,7 +142,9 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const r2 = (n) => Math.round(n * 100) / 100
 
 function keyframes(period) {
-  const build = 0.9 / period * 100, settle = 1.6 / period * 100, clear = (period - 1.6) / period * 100, gone = (period - 0.5) / period * 100
+  // Hold for as much of the cycle as possible: the finished card is the point,
+  // the rebuild is the flourish.
+  const build = 0.9 / period * 100, settle = 1.6 / period * 100, clear = (period - 1.2) / period * 100, gone = (period - 0.3) / period * 100
   return `
 @keyframes pop{0%{opacity:0;transform:scale(.25)}${r2(build)}%{opacity:1;transform:scale(1.18)}${r2(settle)}%{opacity:1;transform:scale(1)}${r2(clear)}%{opacity:1;transform:scale(1)}${r2(gone)}%{opacity:0;transform:scale(.25)}100%{opacity:0;transform:scale(.25)}}
 @keyframes fade{0%{opacity:0}${r2(settle)}%{opacity:1}${r2(clear)}%{opacity:1}${r2(gone)}%{opacity:0}100%{opacity:0}}
@@ -224,62 +229,101 @@ function pixelCells(text) {
 /* ── Avatar, redrawn as a 40x40 grid of squares ───────────────────────── */
 
 const GRID = 40
-async function avatarLevels() {
+// Returns the subject's normalised brightness per cell, plus a mask of the
+// plain backdrop. The theme decides which way round the shades run.
+async function avatarCells() {
   const meta = await sharp(join(HERE, 'avatar.jpg')).metadata()
   // Fractions of the source image. Swap the photo, retune these three numbers.
   const c = config.avatarCrop ?? { side: 0.63, left: 0.12, top: 0.141 }
   const side = Math.round(Math.min(meta.width, meta.height) * c.side)
-  const left = Math.min(Math.round(meta.width * c.left), meta.width - side)
-  const top = Math.min(Math.round(meta.height * c.top), meta.height - side)
+  const left = Math.max(0, Math.min(Math.round(meta.width * c.left), meta.width - side))
+  const top = Math.max(0, Math.min(Math.round(meta.height * c.top), meta.height - side))
   const { data: px } = await sharp(join(HERE, 'avatar.jpg'))
-    .extract({ left: Math.max(0, left), top: Math.max(0, top), width: side, height: side })
-    .resize(GRID, GRID, { fit: 'fill' })
+    .extract({ left, top, width: side, height: side })
+    // Sharpening darkens the edge between skin and backdrop. Without it the
+    // flood fill below leaks along a bright cheek and hollows out the face.
+    .sharpen({ sigma: Math.max(1, side / 40), m1: 0, m2: 3 })
+    .resize(GRID, GRID, { fit: 'fill', kernel: 'lanczos3' })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true })
 
   const lum = []
   for (let i = 0; i < GRID * GRID; i++) {
-    const r = px[i * 3], g = px[i * 3 + 1], b = px[i * 3 + 2]
-    lum.push((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255)
+    lum.push((0.2126 * px[i * 3] + 0.7152 * px[i * 3 + 1] + 0.0722 * px[i * 3 + 2]) / 255)
   }
-  // Stretch contrast across the actual range, then invert: the subject is
-  // darker than the plain background, so dark pixels become full squares.
   const sorted = [...lum].sort((a, b) => a - b)
   const lo = sorted[Math.floor(sorted.length * 0.02)]
   const hi = sorted[Math.floor(sorted.length * 0.98)]
-  // A gentle knee keeps the plain backdrop empty while leaving the midtones
-  // that give the face its shape.
-  const KNEE = 0.26
-  const levels = lum.map((v) => {
-    const n = Math.max(0, Math.min(1, (v - lo) / Math.max(0.001, hi - lo)))
-    const inv = 1 - n
-    if (inv <= KNEE) return 0
-    // Gamma below 1 lifts the midtones the knee would otherwise flatten.
-    return Math.max(1, Math.round(Math.pow((inv - KNEE) / (1 - KNEE), 0.62) * 6))
-  })
+  const norm = lum.map((v) => Math.max(0, Math.min(1, (v - lo) / Math.max(0.001, hi - lo))))
 
-  // Drop small islands, so a dim patch of background does not read as a shape.
+  // The backdrop is whatever is bright and reachable from the border.
+  const THRESHOLD = config.avatarCrop?.backdrop ?? 0.62
+  const bg = new Uint8Array(GRID * GRID)
+  const queue = []
+  const seed = (i) => { if (!bg[i] && norm[i] > THRESHOLD) { bg[i] = 1; queue.push(i) } }
+  for (let i = 0; i < GRID; i++) {
+    seed(i); seed((GRID - 1) * GRID + i); seed(i * GRID); seed(i * GRID + GRID - 1)
+  }
+  while (queue.length) {
+    const i = queue.pop(), x = i % GRID, y = (i / GRID) | 0
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy
+      if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) continue
+      seed(ny * GRID + nx)
+    }
+  }
+
+  // Reclaim enclosed holes. A bright cheek can connect to the border through a
+  // one-cell gap, which would otherwise punch the middle out of the face.
+  const enclosed = (i) => {
+    const x = i % GRID, y = (i / GRID) | 0
+    let l = false, r = false, u = false, d = false
+    for (let k = x - 1; k >= 0; k--) if (!bg[y * GRID + k]) { l = true; break }
+    for (let k = x + 1; k < GRID; k++) if (!bg[y * GRID + k]) { r = true; break }
+    for (let k = y - 1; k >= 0; k--) if (!bg[k * GRID + x]) { u = true; break }
+    for (let k = y + 1; k < GRID; k++) if (!bg[k * GRID + x]) { d = true; break }
+    return l && r && u && d
+  }
+  for (const i of [...bg.keys()].filter((i) => bg[i] && enclosed(i))) bg[i] = 0
+
+  // Drop small islands, so a stray patch of backdrop does not read as a shape.
   const seen = new Uint8Array(GRID * GRID)
-  for (let start = 0; start < levels.length; start++) {
-    if (seen[start] || levels[start] === 0) continue
-    const queue = [start], island = []
+  for (let start = 0; start < bg.length; start++) {
+    if (seen[start] || bg[start]) continue
+    const stack = [start], island = []
     seen[start] = 1
-    while (queue.length) {
-      const i = queue.pop()
+    while (stack.length) {
+      const i = stack.pop()
       island.push(i)
       const x = i % GRID, y = (i / GRID) | 0
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = x + dx, ny = y + dy
         if (nx < 0 || ny < 0 || nx >= GRID || ny >= GRID) continue
         const j = ny * GRID + nx
-        if (!seen[j] && levels[j] > 0) { seen[j] = 1; queue.push(j) }
+        if (!seen[j] && !bg[j]) { seen[j] = 1; stack.push(j) }
       }
     }
-    if (island.length < 16) for (const i of island) levels[i] = 0
+    if (island.length < 16) for (const i of island) bg[i] = 1
   }
-  return levels
+
+  // Restretch across the subject alone. Measured against the whole crop the
+  // backdrop eats most of the range and the face comes out as one flat mass.
+  const subject = lum.filter((_, i) => !bg[i]).sort((a, b) => a - b)
+  if (subject.length > 20) {
+    const slo = subject[Math.floor(subject.length * 0.04)]
+    const shi = subject[Math.floor(subject.length * 0.96)]
+    for (let i = 0; i < norm.length; i++) {
+      norm[i] = Math.max(0, Math.min(1, (lum[i] - slo) / Math.max(0.001, shi - slo)))
+    }
+  }
+  return { norm, bg }
 }
+
+// 1..6 for the subject, 0 for the backdrop. Dark mode keeps the photo's own
+// direction (bright skin, dim hair); light mode flips it.
+const avatarLevel = (v, isBackdrop, theme) =>
+  isBackdrop ? 0 : Math.max(1, Math.min(6, Math.round((theme === 'dark' ? v : 1 - v) * 5) + 1))
 
 /* ── Icons ────────────────────────────────────────────────────────────── */
 
@@ -296,9 +340,9 @@ const lineIcon = (t) =>
 
 const W = 1280, HALF = 630
 
-async function headerCard(theme, levels) {
+async function headerCard(theme, avatar) {
   const t = THEMES[theme]
-  const shades = ramp7(t)
+  const shades = avatarRamp(theme)
   const h = 420
 
   // Left: the face.
@@ -307,7 +351,7 @@ async function headerCard(theme, levels) {
   let face = ''
   for (let y = 0; y < GRID; y++) {
     for (let x = 0; x < GRID; x++) {
-      const lv = levels[y * GRID + x]
+      const lv = avatarLevel(avatar.norm[y * GRID + x], avatar.bg[y * GRID + x], theme)
       if (lv <= 0) continue
       const delay = r2(0.25 + (x + y) * 0.016 + Math.abs(x - GRID / 2) * 0.004)
       face += `<rect class="an pop" x="${r2(ax + x * cell)}" y="${r2(ay + y * cell)}" width="${r2(size)}" height="${r2(size)}" rx="1.5" fill="${shades[lv]}" style="animation-delay:${delay}s"/>`
@@ -384,7 +428,7 @@ async function aboutCard(theme) {
     }
   })
   const chars = rows.map((r) => r.message + r.date + hash(r.message)).join('') + '$ git log --graph --onelineHEAD -> main()'
-  await card({ name: 'about', w: W, h, theme, period: 13, chars, body })
+  await card({ name: 'about', w: W, h, theme, period: 12.5, chars, body })
 }
 
 async function stackCard(theme) {
@@ -411,7 +455,7 @@ ${glyph}
 <text class="t" x="${r2(x + tileW / 2)}" y="${y + 88}" font-size="13" text-anchor="middle">${esc(item.name)}</text>
 </g>`
   })
-  await card({ name: 'stack', w: W, h, theme, period: 13, chars: items.map((i) => i.name).join('') + '// stack', body })
+  await card({ name: 'stack', w: W, h, theme, period: 13.7, chars: items.map((i) => i.name).join('') + '// stack', body })
 }
 
 async function statsCard(theme) {
@@ -444,7 +488,7 @@ async function statsCard(theme) {
 <text class="d an fade" x="${r2(cx)}" y="${floor + 26}" font-size="14" text-anchor="middle" style="animation-delay:${r2(0.65 + i * 0.17)}s">${esc(item.label)}</text>`
   })
   const chars = items.map((i) => i.label + i.value).join('') + '// stats' + SAMPLE_CHARS
-  await card({ usesData: true, name: 'stats', w: HALF, h, theme, period: 12, chars, body })
+  await card({ usesData: true, name: 'stats', w: HALF, h, theme, period: 11.3, chars, body })
 }
 
 async function languagesCard(theme) {
@@ -475,12 +519,12 @@ async function languagesCard(theme) {
 <text class="d an fade" x="${HALF - pad}" y="${y}" font-size="14" text-anchor="end" style="animation-delay:${r2(2 + i * 0.1)}s">${counts[i]}%</text>`
   })
   const chars = langs.map((l) => l.name).join('') + '0123456789%// languages' + SAMPLE_CHARS
-  await card({ usesData: true, name: 'languages', w: HALF, h, theme, period: 12, chars, body })
+  await card({ usesData: true, name: 'languages', w: HALF, h, theme, period: 12.1, chars, body })
 }
 
-async function streakCard(theme) {
+async function streakCard(theme, profile) {
   const t = THEMES[theme]
-  const days = data.calendar.days
+  const days = profile.calendar.days
   const weeks = []
   // Align to columns of seven, starting on the first day's weekday.
   let week = new Array(new Date(days[0].date + 'T00:00:00Z').getUTCDay()).fill(null)
@@ -496,14 +540,14 @@ async function streakCard(theme) {
   const max = Math.max(1, ...days.map((d) => d.count))
   const level = (c) => (c === 0 ? 0 : c >= max * 0.6 ? 4 : c >= max * 0.35 ? 3 : c >= max * 0.15 ? 2 : 1)
 
-  const longest = data.streaks.longest
+  const longest = profile.streaks.longest
   const inStreak = new Set()
   if (longest.start && longest.end) {
     for (const d of days) if (d.date >= longest.start && d.date <= longest.end) inStreak.add(d.date)
   }
   const streakOrder = [...inStreak].sort()
 
-  let body = `<text class="d an fade" x="${pad}" y="52" font-size="17" style="animation-delay:.2s">// ${data.calendar.from} .. ${data.calendar.to}</text>`
+  let body = `<text class="d an fade" x="${pad}" y="52" font-size="17" style="animation-delay:.2s">// ${profile.label.toLowerCase()} — @${profile.username} — ${profile.calendar.from} .. ${profile.calendar.to}</text>`
   weeks.forEach((wk, wi) => {
     wk.forEach((d, di) => {
       if (!d) return
@@ -517,9 +561,9 @@ async function streakCard(theme) {
   })
 
   const sx = pad + gw + 48
-  const cur = data.streaks.current
+  const cur = profile.streaks.current
   const panel = [
-    { k: 'contributions', v: String(data.calendar.total) },
+    { k: 'contributions', v: String(profile.calendar.total) },
     { k: 'current streak', v: `${cur.length} d` },
     { k: 'longest streak', v: `${longest.length} d` },
   ]
@@ -540,8 +584,8 @@ async function streakCard(theme) {
   })
   body += `<text class="d an fade" x="${pad + 44 + t.ramp.length * 20 + 8}" y="${ly + 12}" font-size="13" style="animation-delay:2.9s">more</text>`
 
-  const chars = '0123456789 dlessmorecontributinsurgk.toaey/-' + data.calendar.from + data.calendar.to + (longest.start ?? '') + (longest.end ?? '') + SAMPLE_CHARS
-  await card({ usesData: true, name: 'streak', w: W, h, theme, period: 14, chars, body })
+  const chars = '0123456789 dlessmorecontributinsurgk.toaey/-@' + profile.label.toLowerCase() + profile.username + profile.calendar.from + profile.calendar.to + (longest.start ?? '') + (longest.end ?? '') + SAMPLE_CHARS
+  await card({ usesData: true, name: `streak-${profile.id}`, w: W, h, theme, period: profile.id === 'company' ? 14 : 13.1, chars, body })
 }
 
 async function projectsHeadingCard(theme) {
@@ -553,7 +597,7 @@ async function projectsHeadingCard(theme) {
   for (let i = 0; i < 18; i++) {
     body += `<rect class="an pop" x="${W - 60 - i * 18}" y="46" width="12" height="12" rx="3" fill="${t.ramp[i % 3 === 0 ? 3 : i % 3 === 1 ? 2 : 1]}" style="animation-delay:${r2(0.4 + i * 0.05)}s"/>`
   }
-  await card({ name: 'projects', w: W, h, theme, chars: 'ProjectsFour things I work on. Each card is a link.', body })
+  await card({ name: 'projects', w: W, h, theme, period: 11.7, chars: 'ProjectsFour things I work on. Each card is a link.', body })
 }
 
 async function projectCard(theme, project, index) {
@@ -578,7 +622,7 @@ async function projectCard(theme, project, index) {
     body += `<rect class="an pop" x="${HALF - 56 - (i % 5) * 16}" y="${40 + Math.floor(i / 5) * 16}" width="11" height="11" rx="2.6" fill="${t.ramp[(i + index) % 3 === 0 ? 3 : 1]}" style="animation-delay:${r2(0.3 + i * 0.05)}s"/>`
   }
   const chars = project.name + project.description + project.language + project.tags.join('')
-  await card({ name: `project-${index + 1}`, w: HALF, h, theme, chars, body })
+  await card({ name: `project-${index + 1}`, w: HALF, h, theme, period: 12.2 + index * 0.4, chars, body })
 }
 
 async function linkCard(theme, link, index) {
@@ -594,7 +638,7 @@ async function linkCard(theme, link, index) {
 ${glyph}
 <text class="t" x="94" y="${h / 2 + 6}" font-size="17" font-weight="700">${esc(link.label)}</text>
 </g>`
-  await card({ name: `link-${index + 1}`, w, h, theme, period: 11, chars: link.label, body })
+  await card({ name: `link-${index + 1}`, w, h, theme, period: 10.6 + index * 0.3, chars: link.label, body })
 }
 
 async function footerCard(theme) {
@@ -607,7 +651,7 @@ async function footerCard(theme) {
     body += `<rect class="an pop" x="${r2(barX + i * cell)}" y="${barY}" width="${r2(cell - 3)}" height="${r2(cell - 3)}" rx="3" fill="${t.ramp[i % 4 === 3 ? 3 : 2]}" style="animation-delay:${r2(0.4 + i * 0.019)}s"/>`
   }
   body += `<text class="a an fade" x="${pad}" y="${barY + 48}" font-size="16" font-weight="700" style="animation-delay:2.1s">Everything up-to-date</text>`
-  await card({ name: 'footer', w: W, h, theme, period: 13, chars: '$ git push origin mainEverything up-to-date', body })
+  await card({ name: 'footer', w: W, h, theme, period: 13.3, chars: '$ git push origin mainEverything up-to-date', body })
 }
 
 /* ── README ───────────────────────────────────────────────────────────── */
@@ -633,7 +677,7 @@ ${pic('stack', 'The tools I work with', '100%')}
 ${pic('stats', 'Commits, pull requests, issues, stars and repositories', '49%')}
 ${pic('languages', 'Language split across my repositories', '49%')}
 
-${pic('streak', 'A year of contributions, with my longest streak', '100%')}
+${data.profiles.map((pr) => pic(`streak-${pr.id}`, `${pr.label} contributions as @${pr.username}, a year with the longest streak lit`, '100%')).join('\n\n')}
 
 ${pic('projects', 'Projects', '100%')}
 
@@ -656,14 +700,14 @@ ${pic('footer', 'git push origin main — everything up-to-date', '100%')}
 await rm(CARDS, { recursive: true, force: true })
 await mkdir(CARDS, { recursive: true })
 
-const levels = await avatarLevels()
+const avatar = await avatarCells()
 for (const theme of ['light', 'dark']) {
-  await headerCard(theme, levels)
+  await headerCard(theme, avatar)
   await aboutCard(theme)
   await stackCard(theme)
   await statsCard(theme)
   await languagesCard(theme)
-  await streakCard(theme)
+  for (const profile of data.profiles) await streakCard(theme, profile)
   await projectsHeadingCard(theme)
   for (const [i, project] of config.projects.entries()) await projectCard(theme, project, i)
   for (const [i, link] of config.links.entries()) await linkCard(theme, link, i)

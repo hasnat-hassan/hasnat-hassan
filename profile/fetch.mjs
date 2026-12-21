@@ -1,5 +1,6 @@
-// Reads public GitHub data for the configured user and writes profile/data/github.json.
-// With no GITHUB_TOKEN it prints a message and exits 0, so render.mjs falls back to sample data.
+// Reads public GitHub data for the configured accounts and writes
+// profile/data/github.json. With no GITHUB_TOKEN it prints a message and exits
+// 0, so render.mjs falls back to sample data.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,7 +14,24 @@ if (!token) {
   process.exit(0)
 }
 
-const QUERY = `
+async function gql(query, variables) {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: {
+      Authorization: `bearer ${token}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'profile-cards',
+    },
+    body: JSON.stringify({ query, variables }),
+  })
+  if (!res.ok) throw new Error(`GitHub API ${res.status}: ${await res.text()}`)
+  const body = await res.json()
+  if (body.errors) throw new Error(JSON.stringify(body.errors))
+  if (!body.data?.user) throw new Error(`No such user: ${variables.login}`)
+  return body.data.user
+}
+
+const OWNER_QUERY = `
 query ($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     followers { totalCount }
@@ -28,6 +46,13 @@ query ($login: String!, $from: DateTime!, $to: DateTime!) {
     }
     pullRequests { totalCount }
     issues { totalCount }
+    contributionsCollection(from: $from, to: $to) { totalCommitContributions }
+  }
+}`
+
+const CALENDAR_QUERY = `
+query ($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
       restrictedContributionsCount
@@ -38,45 +63,6 @@ query ($login: String!, $from: DateTime!, $to: DateTime!) {
     }
   }
 }`
-
-async function gql(variables) {
-  const res = await fetch('https://api.github.com/graphql', {
-    method: 'POST',
-    headers: {
-      Authorization: `bearer ${token}`,
-      'Content-Type': 'application/json',
-      'User-Agent': 'profile-cards',
-    },
-    body: JSON.stringify({ query: QUERY, variables }),
-  })
-  if (!res.ok) throw new Error(`GitHub API ${res.status}: ${await res.text()}`)
-  const body = await res.json()
-  if (body.errors) throw new Error(JSON.stringify(body.errors))
-  if (!body.data?.user) throw new Error(`No such user: ${variables.login}`)
-  return body.data.user
-}
-
-const to = new Date()
-const from = new Date(to.getTime() - 364 * 24 * 60 * 60 * 1000)
-const user = await gql({ login: config.username, from: from.toISOString(), to: to.toISOString() })
-
-// Languages, summed by byte size across all owned non-fork repos.
-const bytes = new Map()
-for (const repo of user.repositories.nodes) {
-  for (const edge of repo.languages.edges) {
-    const prev = bytes.get(edge.node.name) ?? { size: 0, color: edge.node.color }
-    bytes.set(edge.node.name, { size: prev.size + edge.size, color: prev.color ?? edge.node.color })
-  }
-}
-const totalBytes = [...bytes.values()].reduce((a, b) => a + b.size, 0)
-const languages = [...bytes.entries()]
-  .map(([name, v]) => ({ name, size: v.size, color: v.color ?? '#888888', percent: totalBytes ? (v.size / totalBytes) * 100 : 0 }))
-  .sort((a, b) => b.size - a.size)
-
-// Flatten the calendar, then walk it for the current and longest streak.
-const days = user.contributionsCollection.contributionCalendar.weeks
-  .flatMap((w) => w.contributionDays)
-  .map((d) => ({ date: d.date, count: d.contributionCount }))
 
 function streaks(list) {
   let longest = { length: 0, start: null, end: null }
@@ -92,7 +78,7 @@ function streaks(list) {
     }
   }
   // The current streak may still be open today, or have ended yesterday.
-  let current = { length: 0, start: null, end: null }
+  const current = { length: 0, start: null, end: null }
   for (let i = list.length - 1; i >= 0; i--) {
     const day = list[i]
     if (day.count > 0) {
@@ -106,36 +92,72 @@ function streaks(list) {
   return { longest, current }
 }
 
-const { longest, current } = streaks(days)
-const stars = user.repositories.nodes.reduce((a, r) => a + r.stargazerCount, 0)
-const cc = user.contributionsCollection
+const to = new Date()
+const from = new Date(to.getTime() - 364 * 24 * 60 * 60 * 1000)
+const window = { from: from.toISOString(), to: to.toISOString() }
+
+// Stats and languages come from the account this profile belongs to.
+const owner = await gql(OWNER_QUERY, { login: config.username, ...window })
+
+const bytes = new Map()
+for (const repo of owner.repositories.nodes) {
+  for (const edge of repo.languages.edges) {
+    const prev = bytes.get(edge.node.name) ?? { size: 0, color: edge.node.color }
+    bytes.set(edge.node.name, { size: prev.size + edge.size, color: prev.color ?? edge.node.color })
+  }
+}
+const totalBytes = [...bytes.values()].reduce((a, b) => a + b.size, 0)
+const languages = [...bytes.entries()]
+  .map(([name, v]) => ({ name, size: v.size, color: v.color ?? '#888888', percent: totalBytes ? (v.size / totalBytes) * 100 : 0 }))
+  .sort((a, b) => b.size - a.size)
+
+// One calendar per account, so work split across accounts is both visible.
+const accounts = config.accounts?.length
+  ? config.accounts
+  : [{ id: 'personal', label: 'Personal', username: config.username }]
+
+const profiles = []
+for (const account of accounts) {
+  const user = await gql(CALENDAR_QUERY, { login: account.username, ...window })
+  const cc = user.contributionsCollection
+  const days = cc.contributionCalendar.weeks
+    .flatMap((w) => w.contributionDays)
+    .map((d) => ({ date: d.date, count: d.contributionCount }))
+  profiles.push({
+    id: account.id,
+    label: account.label,
+    username: account.username,
+    calendar: {
+      total: cc.contributionCalendar.totalContributions,
+      private: cc.restrictedContributionsCount,
+      commits: cc.totalCommitContributions,
+      from: days[0]?.date ?? null,
+      to: days[days.length - 1]?.date ?? null,
+      days,
+    },
+    streaks: streaks(days),
+  })
+}
 
 const data = {
   generatedAt: new Date().toISOString(),
   username: config.username,
   sample: false,
   stats: {
-    commits: cc.totalCommitContributions,
-    pullRequests: user.pullRequests.totalCount,
-    issues: user.issues.totalCount,
-    stars,
-    repos: user.repositories.totalCount,
-    followers: user.followers.totalCount,
+    commits: owner.contributionsCollection.totalCommitContributions,
+    pullRequests: owner.pullRequests.totalCount,
+    issues: owner.issues.totalCount,
+    stars: owner.repositories.nodes.reduce((a, r) => a + r.stargazerCount, 0),
+    repos: owner.repositories.totalCount,
+    followers: owner.followers.totalCount,
   },
   languages,
-  calendar: {
-    total: cc.contributionCalendar.totalContributions,
-    private: cc.restrictedContributionsCount,
-    from: days[0]?.date ?? null,
-    to: days[days.length - 1]?.date ?? null,
-    days,
-  },
-  streaks: { longest, current },
+  profiles,
 }
 
 await mkdir(join(HERE, 'data'), { recursive: true })
 await writeFile(join(HERE, 'data', 'github.json'), JSON.stringify(data, null, 2))
 console.log(
-  `Wrote profile/data/github.json — ${data.calendar.total} contributions, ` +
-    `${data.stats.commits} commits, ${languages.length} languages, longest streak ${longest.length}d.`,
+  `Wrote profile/data/github.json — ${languages.length} languages; ` +
+    profiles.map((p) => `${p.username}: ${p.calendar.total} contributions (${p.calendar.private} private), longest streak ${p.streaks.longest.length}d`).join('; '),
 )
