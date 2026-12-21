@@ -18,9 +18,9 @@
   "location": "Haripur, Khyber Pakhtunkhwa, Pakistan",
   "accent": "mono",
   "avatarCrop": {
-    "side": 0.52,
-    "left": 0.174,
-    "top": 0.159
+    "side": 0.6,
+    "left": 0.138,
+    "top": 0.146
   },
   "about": [
     {
@@ -228,5 +228,6 @@
       "icon": "gmail",
       "url": "mailto:hasnathassan397@gmail.com"
     }
-  ]
+  ],
+  "projectsShown": 4
 }

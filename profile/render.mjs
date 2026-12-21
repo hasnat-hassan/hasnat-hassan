@@ -118,9 +118,12 @@ const ACCENT = (theme) => theme.ramp[4]
 // Seven shades for the avatar. Index 0 is the card itself (the plain backdrop
 // of the photo), 1..6 run dim to bright in dark mode and pale to deep in light,
 // so the face reads the same way round in both.
+// Index 0 is the card itself. The darkest subject shade sits well clear of the
+// card: at #242424 on #0D0D0D the shadowed cheeks dropped out and the face read
+// as two pieces with a gap across the middle.
 const AVATAR_RAMP = {
-  dark: ['#0D0D0D', '#242424', '#3D3D3D', '#5E5E5E', '#8F8F8F', '#C3C3C3', '#F0F0F0'],
-  light: ['#FBFBFA', '#DEDEDB', '#B9B9B6', '#8D8D8A', '#5F5F5D', '#343432', '#111111'],
+  dark: ['#0D0D0D', '#3E3E3E', '#555555', '#707070', '#949494', '#C4C4C4', '#F0F0F0'],
+  light: ['#FBFBFA', '#D2D2CF', '#B0B0AD', '#8A8A87', '#5E5E5C', '#343432', '#111111'],
 }
 const avatarRamp = (theme) => AVATAR_RAMP[theme].map((c) => rotate(c, SHIFT))
 
@@ -673,14 +676,32 @@ const pic = (name, alt, width) =>
 
 // Two to a row at 49%. An odd last project stays 49% and centres itself in the
 // surrounding div: stretching it to full width would scale its type up with it.
+// Past config.projectsShown the rest go behind a fold, so the contact links are
+// not nine cards down the page.
 function projectRows(projects) {
   const anchor = (project, i) =>
     `<a href="${esc(project.url)}">${pic(`project-${i + 1}`, `${project.name} — ${project.description}`, '49%')}</a>`
-  const rows = []
-  for (let i = 0; i < projects.length; i += 2) {
-    rows.push(projects.slice(i, i + 2).map((project, k) => anchor(project, i + k)).join('\n'))
+  const rowsOf = (list, offset) => {
+    const rows = []
+    for (let i = 0; i < list.length; i += 2) {
+      rows.push(list.slice(i, i + 2).map((project, k) => anchor(project, offset + i + k)).join('\n'))
+    }
+    return rows.join('\n\n')
   }
-  return rows.join('\n\n')
+
+  const shown = config.projectsShown ?? projects.length
+  if (projects.length <= shown) return rowsOf(projects, 0)
+
+  const rest = projects.length - shown
+  return `${rowsOf(projects.slice(0, shown), 0)}
+
+<details>
+<summary><b>Show ${rest} more project${rest === 1 ? '' : 's'}</b></summary>
+<br/>
+
+${rowsOf(projects.slice(shown), shown)}
+
+</details>`
 }
 
 function readme() {

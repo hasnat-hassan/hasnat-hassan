@@ -22,6 +22,10 @@
 <a href="https://revnix.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-3-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-3-light.svg"><img alt="Revnix — Agency site and the CMS admin behind it." src="profile/cards/project-3-light.svg" width="49%"></picture></a>
 <a href="https://hasnat-hassan.me/work?p=revnix-lms"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-4-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-4-light.svg"><img alt="Revnix Learning — Evidence-based learning, assessment and skills tracking." src="profile/cards/project-4-light.svg" width="49%"></picture></a>
 
+<details>
+<summary><b>Show 5 more projects</b></summary>
+<br/>
+
 <a href="https://github.com/nextlyhq/nextly"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-5-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-5-light.svg"><img alt="Nextly — Open-source Next.js CMS and visual schema builder." src="profile/cards/project-5-light.svg" width="49%"></picture></a>
 <a href="https://jsontotoon.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-6-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-6-light.svg"><img alt="JSON to TOON — Converter that cuts LLM token cost by 30-60%." src="profile/cards/project-6-light.svg" width="49%"></picture></a>
 
@@ -29,6 +33,8 @@
 <a href="https://ficonz-frontend.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-8-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-8-light.svg"><img alt="Ficonz — CMS-backed icon library with theme-aware branding." src="profile/cards/project-8-light.svg" width="49%"></picture></a>
 
 <a href="https://21stcenturyequipment.com"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/project-9-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/project-9-light.svg"><img alt="Dealership Platforms — Three John Deere dealership and retail platforms." src="profile/cards/project-9-light.svg" width="49%"></picture></a>
+
+</details>
 
 <a href="https://github.com/hasnat-hassan"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-1-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/link-1-light.svg"><img alt="GitHub" src="profile/cards/link-1-light.svg" width="23%"></picture></a>
 <a href="https://linkedin.com/in/hasnat-hassan"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/link-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="profile/cards/link-2-light.svg"><img alt="LinkedIn" src="profile/cards/link-2-light.svg" width="23%"></picture></a>
