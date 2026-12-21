@@ -21,11 +21,11 @@ const SAMPLE = {
   sample: true,
   stats: { commits: 420, pullRequests: 64, issues: 31, stars: 12, repos: 7, followers: 9 },
   languages: [
-    { name: 'TypeScript', color: '#3178c6', percent: 54 },
-    { name: 'Python', color: '#3572A5', percent: 21 },
-    { name: 'JavaScript', color: '#f1e05a', percent: 13 },
-    { name: 'CSS', color: '#563d7c', percent: 7 },
-    { name: 'HTML', color: '#e34c26', percent: 5 },
+    { name: 'TypeScript', percent: 54 },
+    { name: 'Python', percent: 21 },
+    { name: 'JavaScript', percent: 13 },
+    { name: 'CSS', percent: 7 },
+    { name: 'HTML', percent: 5 },
   ],
   profiles: [
     { id: 'personal', label: 'Personal', username: 'you', calendar: sampleCalendar(0.72), streaks: { longest: { length: 23, start: '2026-04-02', end: '2026-04-24' }, current: { length: 6, start: '2026-12-16', end: '2026-12-21' } } },
@@ -60,9 +60,17 @@ const IS_SAMPLE = data.sample !== false
 /* ── Palette ──────────────────────────────────────────────────────────────
    The documented red scheme, plus a hue rotation for any other named accent. */
 
+// The portfolio's own tokens, from hasnat-hassan.me: a monochrome scheme with
+// no accent hue. card/border/text/dim are --color-card/-hairline/-fg/-dim.
 const BASE = {
-  light: { card: '#FBF3EC', border: '#EAD3CC', text: '#1E0B0C', dim: '#7A5E5A', ramp: ['#F1E2DD', '#F7C6BF', '#F08A80', '#E1141A', '#9A0B10'] },
-  dark: { card: '#140A0B', border: '#2E1A1C', text: '#FBF3EC', dim: '#A98F8B', ramp: ['#24100F', '#5A0D12', '#9A1218', '#E1141A', '#FF5A5E'] },
+  light: { card: '#FBFBFA', border: '#DCDCDA', text: '#111111', mid: '#4F4F4F', dim: '#8D8D8A', ramp: ['#E7E7E4', '#C6C6C2', '#949491', '#55554F', '#111111'] },
+  dark: { card: '#0D0D0D', border: '#1F1F1F', text: '#F0F0F0', mid: '#AAAAAA', dim: '#666666', ramp: ['#1A1A1A', '#333333', '#5C5C5C', '#9C9C9C', '#F0F0F0'] },
+}
+// The language grid, strongest first, so five languages stay distinguishable
+// without colour.
+const LANG_SCALE = {
+  light: ['#111111', '#3F3F3F', '#6E6E6E', '#9C9C9C', '#C8C8C5'],
+  dark: ['#F0F0F0', '#B8B8B8', '#858585', '#5A5A5A', '#363636'],
 }
 const HUES = { red: 0, orange: 24, amber: 42, green: 140, teal: 168, cyan: 188, blue: 214, indigo: 238, violet: 266, pink: 330 }
 
@@ -103,16 +111,16 @@ function rotate(hex, deg) {
 
 const SHIFT = HUES[String(config.accent ?? 'red').toLowerCase()] ?? 0
 const THEMES = Object.fromEntries(
-  Object.entries(BASE).map(([k, t]) => [k, { ...t, card: rotate(t.card, SHIFT), border: rotate(t.border, SHIFT), text: rotate(t.text, SHIFT), dim: rotate(t.dim, SHIFT), ramp: t.ramp.map((c) => rotate(c, SHIFT)) }]),
+  Object.entries(BASE).map(([k, t]) => [k, { ...t, card: rotate(t.card, SHIFT), border: rotate(t.border, SHIFT), text: rotate(t.text, SHIFT), mid: rotate(t.mid, SHIFT), dim: rotate(t.dim, SHIFT), ramp: t.ramp.map((c) => rotate(c, SHIFT)) }]),
 )
-const ACCENT = (theme) => theme.ramp[3]
+const ACCENT = (theme) => theme.ramp[4]
 
 // Seven shades for the avatar. Index 0 is the card itself (the plain backdrop
 // of the photo), 1..6 run dim to bright in dark mode and pale to deep in light,
 // so the face reads the same way round in both.
 const AVATAR_RAMP = {
-  dark: ['#140A0B', '#6E0C11', '#8E1116', '#AE1218', '#D1131A', '#EE3A3E', '#FF9094'],
-  light: ['#FBF3EC', '#F7DDD6', '#F3B8B0', '#EC8178', '#E1141A', '#AE0D12', '#6E090C'],
+  dark: ['#0D0D0D', '#242424', '#3D3D3D', '#5E5E5E', '#8F8F8F', '#C3C3C3', '#F0F0F0'],
+  light: ['#FBFBFA', '#DEDEDB', '#B9B9B6', '#8D8D8A', '#5F5F5D', '#343432', '#111111'],
 }
 const avatarRamp = (theme) => AVATAR_RAMP[theme].map((c) => rotate(c, SHIFT))
 
@@ -165,6 +173,7 @@ ${face}
 .bd{fill:none;stroke:${t.border};stroke-width:2}
 .t{fill:${t.text}}
 .d{fill:${t.dim}}
+.m{fill:${t.mid}}
 .a{fill:${ACCENT(t)}}
 .an{transform-box:fill-box;transform-origin:center;animation-duration:${period}s;animation-timing-function:cubic-bezier(.34,1.3,.5,1);animation-iteration-count:infinite;animation-fill-mode:both}
 .pop{animation-name:pop}
@@ -419,7 +428,7 @@ async function aboutCard(theme) {
     const d = r2(0.75 + i * 0.42)
     body += `
 <rect class="an pop" x="${x}" y="${y - 7}" width="15" height="15" rx="3.5" fill="${i === 0 ? ACCENT(t) : t.ramp[2]}" style="animation-delay:${d}s"/>
-<text class="a an fade" x="${x + 36}" y="${y + 6}" font-size="17" font-weight="700" style="animation-delay:${r2(d + 0.1)}s">${hash(row.message)}</text>
+<text class="m an fade" x="${x + 36}" y="${y + 6}" font-size="17" font-weight="700" style="animation-delay:${r2(d + 0.1)}s">${hash(row.message)}</text>
 <text class="t an fade" x="${x + 134}" y="${y + 6}" font-size="17" style="animation-delay:${r2(d + 0.16)}s">${esc(row.message)}</text>
 <text class="d an fade" x="${W - 64}" y="${y + 6}" font-size="15" text-anchor="end" style="animation-delay:${r2(d + 0.22)}s">${esc(row.date)}</text>`
     if (i === 0) {
@@ -495,7 +504,7 @@ async function languagesCard(theme) {
   const t = THEMES[theme]
   const h = 330, pad = 46, top = 84
   const langs = data.languages.slice(0, 5)
-  const palette = langs.map((l, i) => l.color || t.ramp[Math.min(4, 1 + i)])
+  const palette = langs.map((_, i) => LANG_SCALE[theme][Math.min(LANG_SCALE[theme].length - 1, i)])
   // 100 squares, one per percent, filled in reading order.
   const counts = langs.map((l) => Math.round(l.percent))
   let total = counts.reduce((a, b) => a + b, 0)
@@ -555,7 +564,7 @@ async function streakCard(theme, profile) {
       body += `<rect class="an pop" x="${r2(x)}" y="${r2(y)}" width="${r2(size)}" height="${r2(size)}" rx="2.6" fill="${t.ramp[level(d.count)]}" style="animation-delay:${r2(0.25 + wi * 0.011)}s"/>`
       const idx = streakOrder.indexOf(d.date)
       if (idx >= 0) {
-        body += `<rect class="an fade" x="${r2(x)}" y="${r2(y)}" width="${r2(size)}" height="${r2(size)}" rx="2.6" fill="${theme === 'dark' ? '#FF5A5E' : '#9A0B10'}" style="animation-delay:${r2(1.5 + idx * 0.1)}s"/>`
+        body += `<rect class="an fade" x="${r2(x)}" y="${r2(y)}" width="${r2(size)}" height="${r2(size)}" rx="2.6" fill="${theme === 'dark' ? '#FFFFFF' : '#000000'}" style="animation-delay:${r2(1.5 + idx * 0.1)}s"/>`
       }
     })
   })
@@ -650,7 +659,7 @@ async function footerCard(theme) {
   for (let i = 0; i < n; i++) {
     body += `<rect class="an pop" x="${r2(barX + i * cell)}" y="${barY}" width="${r2(cell - 3)}" height="${r2(cell - 3)}" rx="3" fill="${t.ramp[i % 4 === 3 ? 3 : 2]}" style="animation-delay:${r2(0.4 + i * 0.019)}s"/>`
   }
-  body += `<text class="a an fade" x="${pad}" y="${barY + 48}" font-size="16" font-weight="700" style="animation-delay:2.1s">Everything up-to-date</text>`
+  body += `<text class="t an fade" x="${pad}" y="${barY + 48}" font-size="16" font-weight="700" style="animation-delay:2.1s">Everything up-to-date</text>`
   await card({ name: 'footer', w: W, h, theme, period: 13.3, chars: '$ git push origin mainEverything up-to-date', body })
 }
 
